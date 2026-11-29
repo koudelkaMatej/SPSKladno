@@ -213,7 +213,8 @@ INSERT OR IGNORE INTO predmety (nazev, slot, bonus_utok, bonus_obrana, bonus_ryc
 
 INSERT OR IGNORE INTO nepratele (jmeno, hp, rychlost, obrana, utok, level, exp) VALUES
     ('Slizák', 20, 1, 0, 2, 1, 50),
-    ('Goblin', 35, 2, 1, 4, 2, 120);
+    ('Goblin', 35, 2, 1, 4, 2, 120),
+    ('Bandita', 30, 2, 1, 3, 1, 80);
 
 INSERT OR IGNORE INTO nepritel_balicek (nepritel_id, karta_id, pocet)
     SELECT n.id, k.id, 3 FROM nepratele n, karty k
@@ -223,6 +224,24 @@ INSERT OR IGNORE INTO nepritel_balicek (nepritel_id, karta_id, pocet)
     SELECT n.id, k.id, 2 FROM nepratele n, karty k
     WHERE n.jmeno = 'Goblin' AND k.nazev IN ('Úder', 'Štít');
 
+INSERT OR IGNORE INTO nepritel_balicek (nepritel_id, karta_id, pocet)
+    SELECT n.id, k.id, 2 FROM nepratele n, karty k
+    WHERE n.jmeno = 'Bandita' AND k.nazev IN ('Úder', 'Silný úder');
+
+-- Drop nemá přirozený unikátní klíč, proto se vkládá jen do prázdné tabulky
 INSERT INTO nepritel_drop (nepritel_id, typ, mnozstvi, sance)
     SELECT id, 'zlato', 10, 100 FROM nepratele
     WHERE jmeno = 'Slizák' AND NOT EXISTS (SELECT 1 FROM nepritel_drop);
+
+INSERT INTO nepritel_drop (nepritel_id, typ, mnozstvi, sance)
+    SELECT id, 'zlato', 25, 100 FROM nepratele
+    WHERE jmeno = 'Goblin' AND NOT EXISTS (SELECT 1 FROM nepritel_drop WHERE nepritel_id = nepratele.id);
+
+INSERT INTO nepritel_drop (nepritel_id, typ, mnozstvi, sance)
+    SELECT id, 'zlato', 40, 100 FROM nepratele
+    WHERE jmeno = 'Bandita' AND NOT EXISTS (SELECT 1 FROM nepritel_drop WHERE nepritel_id = nepratele.id);
+
+INSERT INTO nepritel_drop (nepritel_id, typ, mnozstvi, predmet_id, sance)
+    SELECT n.id, 'predmet', 1, p.id, 30 FROM nepratele n, predmety p
+    WHERE n.jmeno = 'Bandita' AND p.nazev = 'Dřevěný meč'
+      AND NOT EXISTS (SELECT 1 FROM nepritel_drop d WHERE d.nepritel_id = n.id AND d.typ = 'predmet');

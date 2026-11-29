@@ -2,6 +2,7 @@
 import pygame
 import pygame_menu
 import settings as st
+from story import spustit_pribeh
 
 pygame.init()
 
@@ -16,27 +17,40 @@ pygame.display.set_caption("Card Battle RPG")
 # -------------------------
 
 def start_game():
-    print("Spouštím hru...")
+    """Potvrzení jména nového hrdiny a spuštění úvodního příběhu."""
+    jmeno = name_input.get_value().strip()
+
+    if not jmeno:
+        name_warning.set_title("Zadej prosím jméno hrdiny!")
+        return
+
+    name_warning.set_title("")
+    name_input.set_value("")
+    print(f"Nová hra - hrdina: {jmeno}")
+
+    spustit_pribeh(screen, jmeno)
+
+    # Po skončení příběhu se vrátíme do hlavního menu
+    new_game_menu.full_reset()
+
+
+def continue_game():
+    """Zatím nic nedělá."""
+    pass
 
 
 def update_menu_size():
-    """Aktualizuje velikost obou menu podle aktuální obrazovky."""
+    """Aktualizuje velikost všech menu podle aktuální obrazovky."""
     width, height = screen.get_size()
     resolution = (width, height)
 
-    main_menu.resize(
-        width,
-        height,
-        screen_dimension=resolution,
-        recursive=True
-    )
-
-    settings_menu.resize(
-        width,
-        height,
-        screen_dimension=resolution,
-        recursive=True
-    )
+    for menu in (main_menu, settings_menu, new_game_menu):
+        menu.resize(
+            width,
+            height,
+            screen_dimension=resolution,
+            recursive=True
+        )
 
 
 def change_resolution(value, resolution):
@@ -120,6 +134,34 @@ settings_menu.add.button(
 
 
 # -------------------------
+# NEW GAME MENU (vytvoření hrdiny)
+# -------------------------
+
+new_game_menu = pygame_menu.Menu(
+    "Nový hrdina",
+    st.SCREEN_WIDTH,
+    st.SCREEN_HEIGHT,
+    theme=pygame_menu.themes.THEME_BLUE
+)
+
+name_input = new_game_menu.add.text_input(
+    "Jméno: ",
+    default="",
+    maxchar=16,
+    input_underline="_"
+)
+
+name_warning = new_game_menu.add.label("", font_color=(255, 90, 90))
+
+new_game_menu.add.button("Potvrdit a začít příběh", start_game)
+
+new_game_menu.add.button(
+    "Zpět",
+    pygame_menu.events.BACK
+)
+
+
+# -------------------------
 # MAIN MENU
 # -------------------------
 
@@ -130,7 +172,9 @@ main_menu = pygame_menu.Menu(
     theme=pygame_menu.themes.THEME_BLUE
 )
 
-main_menu.add.button("Nová hra", start_game)
+main_menu.add.button("Nová hra", new_game_menu)
+
+main_menu.add.button("Pokračovat ...", continue_game)
 
 main_menu.add.button(
     "Nastavení",

@@ -1,6 +1,23 @@
 
 import pygame
 import pygame_menu
+import enum
+
+# ==================================================
+# VÝBĚR EFEKTŮ
+# ==================================================
+
+class EffectType(enum.Enum):
+    """Typy efektů, které mohou být aplikovány na hráče nebo karty."""
+    STUN = "stun"
+    NEGATE_DEBUFF = "negace debufu"
+
+class CattegoryType(enum.Enum):
+    """Typy karet."""
+    ATTACK = "utok"
+    SUPPORT = "podpora"
+    DEFENSE = "obrana"
+    # Přidejte další typy efektů podle potřeby
 
 # ==================================================
 # PLAYER STATS
@@ -15,8 +32,10 @@ PLAYER_EXPERIENCE_TO_LEVEL_UP = 100
 PLAYER_EXPERIENCE_TO_LEVEL_UP_INCREMENT = 50
 PLAYER_MAX_INVENTORY_SIZE = 20
 PLAYER_MAX_DECK_SIZE = 20
-
-
+PLAYER_BASE_ARMOR = 0
+PLAYER_MANA_REGENERATION_RATE = 1  # Mana regenerates by 1 point per turn
+PLAYER_BASE_CARD_PATH = "cards/base/"  # Base path for card images
+PLAYER_STARTING_GOLD = 10  # Starting gold for the player
 
 # ==================================================
 # ROZLIŠENÍ

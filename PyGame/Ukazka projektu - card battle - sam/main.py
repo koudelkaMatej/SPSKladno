@@ -3,7 +3,12 @@ import pygame
 import pygame_menu
 import settings as st
 import scenarios as scenes
+from Player import Player
+from Enemy import Enemy
+from Enemy_builder import EnemyBuilder
+from battle import battle_loop
 
+hrac = None  # Globální proměnná pro hráče, bude inicializována při spuštění nové hry
 pygame.init()
 
 screen = pygame.display.set_mode(
@@ -17,6 +22,7 @@ pygame.display.set_caption("Card Battle RPG")
 # -------------------------
 
 def start_game():
+    global hrac
     """Potvrzení jména nového hrdiny a spuštění úvodního příběhu."""
     jmeno = name_input.get_value().strip()
 
@@ -27,8 +33,10 @@ def start_game():
     name_warning.set_title("")
     name_input.set_value("")
     print(f"Nová hra - hrdina: {jmeno}")
-
+    hrac = Player(jmeno)
+    bandit = EnemyBuilder("Bandita").set_health(20).set_mana(9).set_speed(2).set_level(1).set_experience(15).build()
     scenes.cutscene(screen,scenes.act1_uvod(jmeno=jmeno))
+    battle_loop(screen, player=hrac, enemy=bandit)
     game_loop()
     # Po skončení příběhu se vrátíme do hlavního menu
 

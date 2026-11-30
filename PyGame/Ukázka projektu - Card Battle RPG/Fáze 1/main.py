@@ -28,7 +28,7 @@ def start_game():
     name_input.set_value("")
     print(f"Nová hra - hrdina: {jmeno}")
 
-    spustit_pribeh(screen, jmeno)
+    spustit_pribeh(screen, jmeno=jmeno)
 
     # Po skončení příběhu se vrátíme do hlavního menu
     new_game_menu.full_reset()
@@ -92,6 +92,31 @@ def change_volume(value):
     print(f"Hlasitost: {value} %")
 
 
+def vytvorit_theme():
+    """Vlastní motiv menu v barvách příběhu."""
+    theme = pygame_menu.themes.Theme(
+        background_color=st.BACKGROUND,
+        title_background_color=st.PANEL_COLOR,
+        title_font_color=st.TITLE_COLOR,
+        title_bar_style=pygame_menu.widgets.MENUBAR_STYLE_SIMPLE,
+        widget_font_color=st.TEXT_COLOR,
+        selection_color=st.TITLE_COLOR,
+        widget_selection_effect=pygame_menu.widgets.HighlightSelection(),
+        border_color=st.TITLE_COLOR,
+        border_width=2,
+        readonly_color=st.HINT_COLOR,
+        readonly_selected_color=st.TITLE_COLOR,
+        cursor_color=st.TITLE_COLOR,
+        cursor_selection_color=(*st.TITLE_COLOR, 120),
+        scrollbar_color=st.PANEL_COLOR,
+        scrollbar_slider_color=st.TITLE_COLOR,
+    )
+    return theme
+
+
+THEME = vytvorit_theme()
+
+
 # -------------------------
 # SETTINGS MENU
 # -------------------------
@@ -100,14 +125,14 @@ settings_menu = pygame_menu.Menu(
     "Nastavení",
     st.SCREEN_WIDTH,
     st.SCREEN_HEIGHT,
-    theme=pygame_menu.themes.THEME_BLUE
+    theme=THEME
 )
 
 settings_menu.add.selector(
     "Rozlišení: ",
     [
-        ("800 x 600", (800, 600)),
         ("1280 x 720", (1280, 720)),
+        ("800 x 600", (800, 600)),
         ("1920 x 1080", (1920, 1080))
     ],
     onchange=change_resolution
@@ -141,7 +166,7 @@ new_game_menu = pygame_menu.Menu(
     "Nový hrdina",
     st.SCREEN_WIDTH,
     st.SCREEN_HEIGHT,
-    theme=pygame_menu.themes.THEME_BLUE
+    theme=THEME
 )
 
 name_input = new_game_menu.add.text_input(
@@ -169,7 +194,7 @@ main_menu = pygame_menu.Menu(
     "Card Battle RPG",
     st.SCREEN_WIDTH,
     st.SCREEN_HEIGHT,
-    theme=pygame_menu.themes.THEME_BLUE
+    theme=THEME
 )
 
 main_menu.add.button("Nová hra", new_game_menu)

@@ -2,6 +2,21 @@
 import pygame
 import pygame_menu
 
+# ==================================================
+# PLAYER STATS
+# ==================================================
+
+PLAYER_HEALTH = 100
+PLAYER_MANA = 50
+PLAYER_SPEED = 5
+PLAYER_LEVEL = 1
+PLAYER_EXPERIENCE = 0
+PLAYER_EXPERIENCE_TO_LEVEL_UP = 100
+PLAYER_EXPERIENCE_TO_LEVEL_UP_INCREMENT = 50
+PLAYER_MAX_INVENTORY_SIZE = 20
+PLAYER_MAX_DECK_SIZE = 20
+
+
 
 # ==================================================
 # ROZLIŠENÍ

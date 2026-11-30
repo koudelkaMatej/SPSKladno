@@ -12,7 +12,7 @@ def battle_loop(screen,**kwargs):
                 pygame.quit()
                 raise SystemExit
 
-
+        
 
         pygame.display.flip()
         clock.tick(st.FPS)

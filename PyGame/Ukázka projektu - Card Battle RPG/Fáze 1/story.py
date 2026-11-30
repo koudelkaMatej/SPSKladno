@@ -8,31 +8,7 @@ HINT_COLOR = (150, 150, 150)
 PANEL_COLOR = (20, 40, 28)
 
 
-def pribeh(jmeno):
-    """Vrací seznam stran příběhu jako (nadpis, text)."""
-    return [
-        ("Začátek cesty",
-         f"{jmeno} opustil rodnou vesnici za svítání. V kapse mu cinkalo posledních "
-         "pár mincí, u pasu mu visel obnošený meč po otci. Slyšel, že za velkým "
-         "lesem leží město, kde se pro statečného bojovníka vždycky najde práce."),
-        ("Temný les",
-         "Cesta vedla přímo do lesa. Stromy se postupně zavíraly nad hlavou a světlo "
-         "sláblo. Ptáci utichli. Bylo slyšet jen křupání větviček pod botami a "
-         f"vlastní dech. {jmeno} se nemohl zbavit pocitu, že ho někdo sleduje."),
-        ("Přepadení",
-         "Uprostřed lesa se najednou zpoza vykotaného dubu vynořil zavalitý chlap "
-         "v potrhaném plášti. V ruce svíral zrezivělý nůž a po tváři se mu rozlil "
-         "široký, nepříjemný úsměv. Cesta zpět byla odříznutá."),
-        ("Bandita",
-         "\"Tak, tak, kohopak to tu máme,\" zavrčel bandita. \"Tudy chodí jen "
-         "hlupáci. Vyklop všechno, co máš - peníze, jídlo i ten pěkný meč - a možná "
-         "odejdeš po svých!\""),
-        ("Rozhodnutí",
-         f"{jmeno} sevřel jílec meče. Měl na výběr: vzdát se a přijít o všechno, "
-         "co mu zbylo, nebo se postavit banditovi a bojovat o holý život. "
-         "Ruka se mu nepatrně chvěla, ale pohled neuhnul.\n\n"
-         "Tím začíná tvé dobrodružství..."),
-    ]
+
 
 
 def _zalomit(text, font, max_sirka):

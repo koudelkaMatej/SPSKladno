@@ -1,0 +1,139 @@
+
+import pygame
+import pygame_menu
+
+# ==================================================
+# PLAYER STATS
+# ==================================================
+
+PLAYER_HEALTH = 100
+PLAYER_MANA = 50
+PLAYER_SPEED = 5
+PLAYER_LEVEL = 1
+PLAYER_EXPERIENCE = 0
+PLAYER_EXPERIENCE_TO_LEVEL_UP = 100
+PLAYER_EXPERIENCE_TO_LEVEL_UP_INCREMENT = 50
+PLAYER_MAX_INVENTORY_SIZE = 20
+PLAYER_MAX_DECK_SIZE = 20
+
+
+
+# ==================================================
+# ROZLIŠENÍ
+# ==================================================
+
+SCREEN_WIDTH = 1280
+SCREEN_HEIGHT = 720
+
+
+# ==================================================
+# BAREVNÁ PALETA – SOLARIZED DARK
+# ==================================================
+
+BACKGROUND = (0, 43, 54)
+PANEL = (7, 54, 66)
+TEXT_COLOR = (253, 246, 227)
+TITLE_COLOR = (181, 137, 0)
+ACCENT_COLOR = (38, 139, 210)
+HINT_COLOR = (131, 148, 150)
+
+
+# ==================================================
+# FONTY
+# ==================================================
+
+FONT_NAME = "dejavusans"
+
+# Nadpis
+FONT_TITLE_MIN = 28
+FONT_TITLE_DIVISOR = 12
+
+# Běžný text
+FONT_TEXT_MIN = 18
+FONT_TEXT_DIVISOR = 28
+
+# Nápověda
+FONT_HINT_MIN = 14
+FONT_HINT_DIVISOR = 40
+
+FONT_TITLE_BOLD = True
+FONT_HINT_ITALIC = True
+
+
+def get_fonts(screen_height):
+    """Vytvoří fonty podle výšky obrazovky."""
+
+    font_title = pygame.font.SysFont(
+        FONT_NAME,
+        max(FONT_TITLE_MIN, screen_height // FONT_TITLE_DIVISOR),
+        bold=FONT_TITLE_BOLD
+    )
+
+    font_text = pygame.font.SysFont(
+        FONT_NAME,
+        max(FONT_TEXT_MIN, screen_height // FONT_TEXT_DIVISOR)
+    )
+
+    font_hint = pygame.font.SysFont(
+        FONT_NAME,
+        max(FONT_HINT_MIN, screen_height // FONT_HINT_DIVISOR),
+        italic=FONT_HINT_ITALIC
+    )
+
+    return font_title, font_text, font_hint
+
+
+# ==================================================
+# VZHLED PANELŮ
+# ==================================================
+
+PANEL_RADIUS = 15
+PANEL_BORDER_WIDTH = 2
+PANEL_PADDING = 30
+
+TITLE_TOP_PADDING = 25
+TITLE_DIVIDER_GAP = 20
+
+TEXT_LINE_SPACING = 6
+
+HINT_BOTTOM_PADDING = 40
+HINT_LINE_SPACING = 3
+
+
+# ==================================================
+# OVLÁDÁNÍ
+# ==================================================
+
+FPS = 30
+
+KEY_EXIT = pygame.K_ESCAPE
+
+KEY_NEXT = (
+    pygame.K_RETURN,
+    pygame.K_KP_ENTER,
+    pygame.K_SPACE,
+    pygame.K_RIGHT
+)
+
+MOUSE_NEXT_BUTTON = 1
+
+
+# ==================================================
+# TÉMA PYGAME-MENU
+# ==================================================
+
+THEME_SOLARIZED_DARK = pygame_menu.themes.THEME_SOLARIZED.copy()
+
+# Nastavení pozadí a barev
+THEME_SOLARIZED_DARK.background_color = BACKGROUND
+THEME_SOLARIZED_DARK.title_background_color = PANEL
+# Nastavení fontů a barev textu
+THEME_SOLARIZED_DARK.title_font_color = TITLE_COLOR
+THEME_SOLARIZED_DARK.widget_font_color = TEXT_COLOR
+
+# Nastavení barvy výběru a fontů
+THEME_SOLARIZED_DARK.selection_color = ACCENT_COLOR
+
+# Nastavení fontů pro widgety a nadpisy
+THEME_SOLARIZED_DARK.widget_font = FONT_NAME
+THEME_SOLARIZED_DARK.title_font = FONT_NAME

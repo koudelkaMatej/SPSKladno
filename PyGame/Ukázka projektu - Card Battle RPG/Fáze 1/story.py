@@ -3,6 +3,7 @@ import pygame
 from settings import BACKGROUND, TEXT_COLOR, TITLE_COLOR, HINT_COLOR, PANEL_COLOR
 
 
+<<<<<<< HEAD
 def pribeh(**kwargs):
     """Vrací seznam stran příběhu jako (nadpis, text)."""
     return [
@@ -28,6 +29,9 @@ def pribeh(**kwargs):
          "Ruka se mu nepatrně chvěla, ale pohled neuhnul.\n\n"
          "Tím začíná tvé dobrodružství..."),
     ]
+=======
+
+>>>>>>> 786f33d3f3582313bb9f80ad6e694189bab5e18a
 
 
 def _zalomit(text, font, max_sirka):

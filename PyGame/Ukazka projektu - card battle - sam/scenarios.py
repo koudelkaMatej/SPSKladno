@@ -76,11 +76,11 @@ def cutscene(screen, scenes):
         # POZADÍ A PANEL
         # ==========================================
 
-        screen.fill(st.BACKGROUND)
+        screen.fill(st.BACKGROUND_COLOR)
 
         pygame.draw.rect(
             screen,
-            st.PANEL,
+            st.PANEL_COLOR,
             panel_rect,
             border_radius=st.PANEL_RADIUS
         )

@@ -4,7 +4,9 @@ class Player:
     def __init__(self, name):
         self.name = name
         self.health = st.PLAYER_HEALTH
+        self.max_health = st.PLAYER_HEALTH
         self.mana = st.PLAYER_MANA
+        self.max_mana = st.PLAYER_MANA
         self.mana_regeneration_rate = st.PLAYER_MANA_REGENERATION_RATE  # Mana regenerates by 1 point per turn
         self.speed = st.PLAYER_SPEED
         self.armor = st.PLAYER_BASE_ARMOR  # Armor blocks incoming damage
@@ -16,10 +18,10 @@ class Player:
         self.score = 0
         self.gold = st.PLAYER_STARTING_GOLD  # Starting gold for the player
         self.inventory = []
-        self.equipment = {"Prilba": None, 
+        self.equipment = {"Prilba": None,
                           "Naušnice": None,
                           "Náhrdelník": None,
-                          "Zbroj": None, 
+                          "Zbroj": None,
                           "Levá ruka": None,
                           "Pravá ruka": None,
                           "Obouruka": None,

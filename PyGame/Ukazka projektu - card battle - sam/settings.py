@@ -1,4 +1,6 @@
 
+from re import UNICODE
+
 import pygame
 import pygame_menu
 import enum
@@ -49,18 +51,19 @@ SCREEN_HEIGHT = 720
 # BAREVNÁ PALETA – SOLARIZED DARK
 # ==================================================
 
-BACKGROUND = (0, 43, 54)
-PANEL = (7, 54, 66)
+BACKGROUND_COLOR = (0, 43, 54)
+PANEL_COLOR = (7, 54, 66)
 TEXT_COLOR = (253, 246, 227)
 TITLE_COLOR = (181, 137, 0)
 ACCENT_COLOR = (38, 139, 210)
 HINT_COLOR = (131, 148, 150)
-
+PLAYER_HEALTH_80_COLOR = (220, 50, 47)
+PLAYER_HEALTH_50_COLOR = (203, 75, 22)
+PLAYER_HEALTH_20_COLOR = (211, 54, 130)
 
 # ==================================================
 # FONTY
 # ==================================================
-
 FONT_NAME = "dejavusans"
 
 # Nadpis
@@ -77,6 +80,12 @@ FONT_HINT_DIVISOR = 40
 
 FONT_TITLE_BOLD = True
 FONT_HINT_ITALIC = True
+
+# ==================================================
+# UNICODE SYMBOLY
+# ==================================================
+UNICODE_HEART = "\u2764"
+UNICODE_MANA = "\u2728"
 
 
 def get_fonts(screen_height):
@@ -118,6 +127,8 @@ TEXT_LINE_SPACING = 6
 HINT_BOTTOM_PADDING = 40
 HINT_LINE_SPACING = 3
 
+MANA_BAR_START_X = 230
+HEALTH_BAR_START_X = 10
 
 # ==================================================
 # OVLÁDÁNÍ
@@ -144,8 +155,8 @@ MOUSE_NEXT_BUTTON = 1
 THEME_SOLARIZED_DARK = pygame_menu.themes.THEME_SOLARIZED.copy()
 
 # Nastavení pozadí a barev
-THEME_SOLARIZED_DARK.background_color = BACKGROUND
-THEME_SOLARIZED_DARK.title_background_color = PANEL
+THEME_SOLARIZED_DARK.background_color = BACKGROUND_COLOR
+THEME_SOLARIZED_DARK.title_background_color = PANEL_COLOR
 # Nastavení fontů a barev textu
 THEME_SOLARIZED_DARK.title_font_color = TITLE_COLOR
 THEME_SOLARIZED_DARK.widget_font_color = TEXT_COLOR

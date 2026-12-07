@@ -35,9 +35,12 @@ PLAYER_EXPERIENCE_TO_LEVEL_UP_INCREMENT = 50
 PLAYER_MAX_INVENTORY_SIZE = 20
 PLAYER_MAX_DECK_SIZE = 20
 PLAYER_BASE_ARMOR = 0
+PLAYER_BASE_ARMOR_MAX = 10
 PLAYER_MANA_REGENERATION_RATE = 1  # Mana regenerates by 1 point per turn
 PLAYER_BASE_CARD_PATH = "cards/base/"  # Base path for card images
 PLAYER_STARTING_GOLD = 10  # Starting gold for the player
+PLAYER_IMAGES_PATH = "assets/hero/"
+PLAYER_SCALE = 1
 
 # ==================================================
 # ROZLIŠENÍ
@@ -56,6 +59,7 @@ PANEL_COLOR = (7, 54, 66)
 TEXT_COLOR = (253, 246, 227)
 TITLE_COLOR = (181, 137, 0)
 ACCENT_COLOR = (38, 139, 210)
+BLOCK_COLOR = (108, 125, 135)
 HINT_COLOR = (131, 148, 150)
 PLAYER_HEALTH_80_COLOR = (220, 50, 47)
 PLAYER_HEALTH_50_COLOR = (203, 75, 22)
@@ -84,9 +88,29 @@ FONT_HINT_ITALIC = True
 # ==================================================
 # UNICODE SYMBOLY
 # ==================================================
-UNICODE_HEART = "\u2764"
-UNICODE_MANA = "\u2728"
+UNICODE_POISON = "\u2620"  # ☠
+UNICODE_SLOW = "\u231B"    # ⌛
+UNICODE_STUN = "\u26A1"    # ⚡
+UNICODE_BURN = "\uD83D\uDD25"  # 🔥
+UNICODE_FREEZE = "\u2744"  # ❄
+UNICODE_ARMOR = "\U0001F6E1"  # ⛨
+UNICODE_HEALTH_REGEN = "\u271A"     # ✚
+UNICODE_HEART = "\u2764"   # ❤
+UNICODE_MANA = "\u2728"    # ✨
+UNICODE_MANA_REGEN = "\u267B"       # ♻ Mana regeneration
+UNICODE_HASTE = "\u27A4"            # ➤ Increased speed
+UNICODE_FIRE_RESISTANCE = "\u2742"  # ❂ Burn immunity / fire resistance
 
+# ==================================================
+# UNICODE BARVY
+# ==================================================
+COLOR_HEALTH_REGEN = (80, 220, 100)  # zelená
+COLOR_MANA_REGEN = (80, 150, 255)   # modrá
+COLOR_HASTE = (255, 220, 50)        # žlutá
+COLOR_FIRE_IMMUNITY = (255, 140, 50) # oranžová
+COLOR_POISON = (150, 220, 50)       # jedovatě zelená
+COLOR_BURN = (255, 70, 40)          # červená
+COLOR_FREEZE = (100, 220, 255)      # ledově modrá
 
 def get_fonts(screen_height):
     """Vytvoří fonty podle výšky obrazovky."""
@@ -127,8 +151,10 @@ TEXT_LINE_SPACING = 6
 HINT_BOTTOM_PADDING = 40
 HINT_LINE_SPACING = 3
 
-MANA_BAR_START_X = 230
-HEALTH_BAR_START_X = 10
+MANA_BAR_START_X = SCREEN_WIDTH * 0.19
+HEALTH_BAR_START_X = SCREEN_WIDTH * 0.015
+BLOCK_BAR_START_X = SCREEN_WIDTH * 0.365
+BATTLE_HERO_STATS_PANEL_HEIGHT = SCREEN_HEIGHT * 0.07
 
 # ==================================================
 # OVLÁDÁNÍ

@@ -41,19 +41,27 @@ def draw_player_mana_bar(screen, player):
     """Nakreslí ukazatel many hráče."""
     draw_bar(screen, st.MANA_BAR_START_X, st.UNICODE_MANA, player.mana, player.max_mana, st.ACCENT_COLOR)
 
+def draw_player_block_bar(screen, player):
+    """Nakreslí ukazatel bloků hráče."""
+    draw_bar(screen, st.BLOCK_BAR_START_X, st.UNICODE_ARMOR, player.armor, player.max_armor, st.BLOCK_COLOR)
 
 def draw_player_stats(screen,player):
     pygame.draw.rect(
                 screen,
                 st.PANEL_COLOR,
-                (0, 0, st.SCREEN_WIDTH, 50)
+                (0, 0, st.SCREEN_WIDTH, st.BATTLE_HERO_STATS_PANEL_HEIGHT)
             )
     draw_player_health_bar(screen, player)
     draw_player_mana_bar(screen, player)
+    draw_player_block_bar(screen,player)
+
+
 
 
 def battle_loop(screen,**kwargs):
     """Hlavní smyčka bitvy."""
+    player_group = pygame.sprite.Group()
+    player_group.add(kwargs.get('player'))
     clock = pygame.time.Clock()
     running = True
     while running:
@@ -63,7 +71,7 @@ def battle_loop(screen,**kwargs):
                 raise SystemExit
         screen.blit(forrest, (0, 0))
         draw_player_stats(screen, player=kwargs.get('player'))
-
+        player_group.draw(screen)
 
 
         pygame.display.flip()

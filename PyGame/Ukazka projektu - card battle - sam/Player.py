@@ -1,7 +1,39 @@
+import os
 import settings as st
 from Card import base_cards
-class Player:
+from pathlib import Path
+import pygame
+import settings as st
+class Player(pygame.sprite.Sprite):
+    def load_animation_frames(self):
+        animation_types = ("attack", "block", "heal", "idle", "death")
+
+        for animation in animation_types:
+            path = Path(st.PLAYER_IMAGES_PATH) / animation
+
+            if not path.is_dir():
+                print(f"Warning: Animation path '{path}' not found.")
+                self.animations[animation] = []
+                continue
+
+            self.animations[animation] = [
+                pygame.transform.scale_by(
+                    pygame.image.load(str(image_path)).convert_alpha(),
+                    st.PLAYER_SCALE
+                )
+                for image_path in path.glob("*.png")
+            ]
+
     def __init__(self, name):
+        self.animations = {}
+        self.load_animation_frames()
+        self.current_animation = "idle"
+        self.current_frame = 0
+        self.image = self.animations[self.current_animation][self.current_frame]
+        self.rect = self.image.get_rect(center=(300, 500 ))
+
+
+
         self.name = name
         self.health = st.PLAYER_HEALTH
         self.max_health = st.PLAYER_HEALTH
@@ -10,6 +42,7 @@ class Player:
         self.mana_regeneration_rate = st.PLAYER_MANA_REGENERATION_RATE  # Mana regenerates by 1 point per turn
         self.speed = st.PLAYER_SPEED
         self.armor = st.PLAYER_BASE_ARMOR  # Armor blocks incoming damage
+        self.max_armor = st.PLAYER_BASE_ARMOR_MAX
         self.level = st.PLAYER_LEVEL
         self.experience = st.PLAYER_EXPERIENCE
         self.experience_to_level_up = st.PLAYER_EXPERIENCE_TO_LEVEL_UP
@@ -34,3 +67,10 @@ class Player:
         }
         self.hand = []
         self.discard_pile = []
+
+    def update(self):
+        pass
+
+
+if __name__ == "__main__":
+    import main

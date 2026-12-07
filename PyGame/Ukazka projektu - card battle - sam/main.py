@@ -10,7 +10,7 @@ from battle import battle_loop
 
 hrac = None  # Globální proměnná pro hráče, bude inicializována při spuštění nové hry
 pygame.init()
-
+print(st.UNICODE_HEALTH_REGEN)
 screen = pygame.display.set_mode(
     (st.SCREEN_WIDTH, st.SCREEN_HEIGHT)
 )

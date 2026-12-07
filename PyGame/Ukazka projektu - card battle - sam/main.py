@@ -58,6 +58,7 @@ def update_menu_size():
         )
 
 
+
 def change_resolution(value, resolution):
     global screen
     print(f"Rozlišení: {resolution}")
@@ -65,6 +66,10 @@ def change_resolution(value, resolution):
     st.SCREEN_WIDTH, st.SCREEN_HEIGHT = resolution
     # Změna velikosti okna
     screen = pygame.display.set_mode(resolution)
+    st.PLAYER_BASE_X_POSITION = st.SCREEN_WIDTH * 0.2868  # X position for the player character on the screen
+    st.PLAYER_BASE_Y_POSITION = st.SCREEN_HEIGHT * 0.7306  # Y position for the player character on the screen
+    st.BANDIT_BASE_X_POSITION = st.SCREEN_WIDTH * 0.7810  # X position for the bandit character on the screen
+    st.BANDIT_BASE_Y_POSITION = st.SCREEN_HEIGHT * 0.7306  # Y position for the bandit character on the screen
     update_menu_size()
 
 def change_volume(value):

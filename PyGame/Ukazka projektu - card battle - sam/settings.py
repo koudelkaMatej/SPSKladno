@@ -6,6 +6,13 @@ import pygame_menu
 import enum
 
 # ==================================================
+# ROZLIŠENÍ
+# ==================================================
+
+SCREEN_WIDTH = 1280
+SCREEN_HEIGHT = 720
+
+# ==================================================
 # VÝBĚR EFEKTŮ
 # ==================================================
 
@@ -41,13 +48,14 @@ PLAYER_BASE_CARD_PATH = "cards/base/"  # Base path for card images
 PLAYER_STARTING_GOLD = 10  # Starting gold for the player
 PLAYER_IMAGES_PATH = "assets/hero/"
 PLAYER_SCALE = 1
+PLAYER_ANIMATION_SPEED = 140  # milliseconds per frame
 
-# ==================================================
-# ROZLIŠENÍ
-# ==================================================
 
-SCREEN_WIDTH = 1280
-SCREEN_HEIGHT = 720
+BANDIT_IMAGES_PATH = "assets/bandit/"
+PLAYER_BASE_X_POSITION = SCREEN_WIDTH * 0.2868  # X position for the player character on the screen
+PLAYER_BASE_Y_POSITION = SCREEN_HEIGHT * 0.7306  # Y position for the player character on the screen
+BANDIT_BASE_X_POSITION = SCREEN_WIDTH * 0.7810  # X position for the bandit character on the screen
+BANDIT_BASE_Y_POSITION = SCREEN_HEIGHT * 0.7306  # Y position for the bandit character on the screen
 
 
 # ==================================================

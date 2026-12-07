@@ -1,8 +1,6 @@
 import pygame
 import settings as st
 
-forrest = pygame.image.load("assets/forrest.png")
-forrest = pygame.transform.scale(forrest, (st.SCREEN_WIDTH, st.SCREEN_HEIGHT))
 
 
 def draw_bar(screen, x, icon, value, max_value, color,
@@ -60,8 +58,11 @@ def draw_player_stats(screen,player):
 
 def battle_loop(screen,**kwargs):
     """Hlavní smyčka bitvy."""
-    player_group = pygame.sprite.Group()
-    player_group.add(kwargs.get('player'))
+    player=kwargs.get('player')
+    enemy = kwargs.get('enemy')
+
+    forrest = pygame.image.load("assets/forrest.png")
+    forrest = pygame.transform.scale(forrest, (screen.get_width(), screen.get_height()))
     clock = pygame.time.Clock()
     running = True
     while running:
@@ -69,9 +70,13 @@ def battle_loop(screen,**kwargs):
             if event.type == pygame.QUIT:
                 pygame.quit()
                 raise SystemExit
+
         screen.blit(forrest, (0, 0))
-        draw_player_stats(screen, player=kwargs.get('player'))
-        player_group.draw(screen)
+        draw_player_stats(screen, player)
+        player.update()
+        enemy.update()
+        screen.blit(enemy.image, enemy.rect)
+        screen.blit(player.image, player.rect)
 
 
         pygame.display.flip()

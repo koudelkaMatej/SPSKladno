@@ -5,18 +5,29 @@ from pathlib import Path
 import pygame
 import settings as st
 class Player(pygame.sprite.Sprite):
-    def load_animation_frames(self):
+    def load_animation_frames(self,base_path=st.PLAYER_IMAGES_PATH, flip=False):
         animation_types = ("attack", "block", "heal", "idle", "death")
 
         for animation in animation_types:
-            path = Path(st.PLAYER_IMAGES_PATH) / animation
+            path = Path(base_path) / animation
 
             if not path.is_dir():
                 print(f"Warning: Animation path '{path}' not found.")
                 self.animations[animation] = []
                 continue
-
-            self.animations[animation] = [
+            if flip:
+                self.animations[animation] = [
+                    pygame.transform.flip(
+                        pygame.transform.scale_by(
+                            pygame.image.load(str(image_path)).convert_alpha(),
+                            st.PLAYER_SCALE
+                        ),
+                        True, False
+                    )
+                    for image_path in path.glob("*.png")
+                ]
+            else:
+                self.animations[animation] = [
                 pygame.transform.scale_by(
                     pygame.image.load(str(image_path)).convert_alpha(),
                     st.PLAYER_SCALE
@@ -26,11 +37,11 @@ class Player(pygame.sprite.Sprite):
 
     def __init__(self, name):
         self.animations = {}
-        self.load_animation_frames()
+        self.load_animation_frames(st.PLAYER_IMAGES_PATH)
         self.current_animation = "idle"
         self.current_frame = 0
         self.image = self.animations[self.current_animation][self.current_frame]
-        self.rect = self.image.get_rect(center=(300, 500 ))
+        self.rect = self.image.get_rect(center=(st.PLAYER_BASE_X_POSITION, st.PLAYER_BASE_Y_POSITION))
 
 
 
@@ -69,7 +80,19 @@ class Player(pygame.sprite.Sprite):
         self.discard_pile = []
 
     def update(self):
-        pass
+        self.update_animation_frame()
+
+    def update_animation_frame(self):
+        now = pygame.time.get_ticks()
+        if not hasattr(self, 'last_update_time'):
+            self.last_update_time = now
+
+        if now - self.last_update_time > st.PLAYER_ANIMATION_SPEED:
+            self.last_update_time = now
+            frames = self.animations[self.current_animation]
+            self.current_frame = (self.current_frame + 1) % len(frames)
+            self.image = frames[self.current_frame]
+            self.rect = self.image.get_rect(center=self.rect.center)
 
 
 if __name__ == "__main__":

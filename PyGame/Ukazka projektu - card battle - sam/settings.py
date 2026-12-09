@@ -1,6 +1,3 @@
-
-from re import UNICODE
-
 import pygame
 import pygame_menu
 import enum
@@ -20,6 +17,10 @@ class EffectType(enum.Enum):
     """Typy efektů, které mohou být aplikovány na hráče nebo karty."""
     STUN = "stun"
     NEGATE_DEBUFF = "negace debufu"
+    POISON = "jed"
+    SLOW = "pomalý"
+    FREEZE = "zmrazení"
+    HEAL = "léčení"
 
 class CattegoryType(enum.Enum):
     """Typy karet."""
@@ -33,7 +34,7 @@ class CattegoryType(enum.Enum):
 # ==================================================
 
 PLAYER_HEALTH = 100
-PLAYER_MANA = 50
+PLAYER_MANA = 3
 PLAYER_SPEED = 5
 PLAYER_LEVEL = 1
 PLAYER_EXPERIENCE = 0
@@ -201,3 +202,15 @@ THEME_SOLARIZED_DARK.selection_color = ACCENT_COLOR
 # Nastavení fontů pro widgety a nadpisy
 THEME_SOLARIZED_DARK.widget_font = FONT_NAME
 THEME_SOLARIZED_DARK.title_font = FONT_NAME
+
+# ==================================================
+# KARTY SETTINGS
+# ==================================================
+CARD_SCALE_X = 0.45
+CARD_SCALE_Y = 0.5
+CARD_BACK_IMAGE_PATH = "cards/back.png"
+CARD_START_X = 10
+CARD_START_Y = SCREEN_HEIGHT - 70  # BATTLE_HERO_STATS_PANEL_HEIGHT + 10
+CARD_SPACING = 10
+CARD_HIGHLIGHT_COLOR = (255, 255, 0)  # Žlutá barva pro zvýraznění karty
+CARD_HIGHLIGHT_BORDER_WIDTH = 5  # Šířka ohraničení zvýrazněné karty

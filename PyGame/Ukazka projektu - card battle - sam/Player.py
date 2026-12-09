@@ -4,6 +4,7 @@ from Card import base_cards
 from pathlib import Path
 import pygame
 import settings as st
+import random as rnd
 class Player(pygame.sprite.Sprite):
     def load_animation_frames(self,base_path=st.PLAYER_IMAGES_PATH, flip=False):
         animation_types = ("attack", "block", "heal", "idle", "death")
@@ -58,7 +59,8 @@ class Player(pygame.sprite.Sprite):
         self.experience = st.PLAYER_EXPERIENCE
         self.experience_to_level_up = st.PLAYER_EXPERIENCE_TO_LEVEL_UP
         self.experience_to_level_up_increment = st.PLAYER_EXPERIENCE_TO_LEVEL_UP_INCREMENT
-        self.effects = []
+        self.positive_effects = []
+        self.negative_effects = []
         self.score = 0
         self.gold = st.PLAYER_STARTING_GOLD  # Starting gold for the player
         self.inventory = []
@@ -77,8 +79,61 @@ class Player(pygame.sprite.Sprite):
             "max_size": st.PLAYER_MAX_DECK_SIZE
         }
         self.hand = []
+        self.hand_size = 4  # Počet karet, které hráč drží v ruce
         self.discard_pile = []
+        rnd.shuffle(self.deck["cards"])
+        self.reset_hand()  # Draw initial hand of cards
 
+
+    def reset_hand(self):
+        """Resetuje ruku hráče na začátku každého kola."""
+        self.deck["cards"].extend(self.hand)
+        rnd.shuffle(self.deck["cards"])
+        self.hand.clear()
+        # mozna zatím nechci:    self.discard_pile.clear()
+        for i in range(self.hand_size):
+            if self.deck["cards"]:
+                card = self.deck["cards"].pop()
+                self.hand.append(card)
+            else:
+                print("Deck is empty! Cannot draw more cards.")
+
+    def play_card(self, card,enemy = None):
+        """Hráč zahraje kartu, pokud má dostatek many."""
+        self.hand.remove(card)
+        self.discard_pile.append(card)
+        if card.kategorie == st.CattegoryType.ATTACK:
+            enemy.take_damage(card.sila)
+        elif card.kategorie == st.CattegoryType.DEFENSE:
+            self.armor += card.sila
+            if self.armor > self.max_armor:
+                self.armor = self.max_armor
+            print(self.armor)
+        else:
+            if card.efekt == st.EffectType.HEAL:
+                self.health += card.sila_efekt
+                if self.health > self.max_health:
+                    self.health = self.max_health
+            elif card.efekt == st.EffectType.NEGATE_DEBUFF:
+                self.remove_negative_effects(card.sila_efekt)
+            else:
+                enemy.apply_effect(card.efekt, card.sila_efekt)
+
+
+    def remove_negative_effects(self, strength):
+        """Odstraní všechny negativní efekty z hráče podle síly."""
+        for i in range(strength):
+            if self.negative_effects:
+                self.negative_effects.pop(rnd.randint(0, len(self.negative_effects) - 1))
+
+    def apply_effect(self, effect_type, strength):
+        """Aplikuje efekt na hráče."""
+        if effect_type == st.EffectType.POISON:
+            self.negative_effects.append({"type": st.EffectType.POISON, "strength": strength})
+        elif effect_type == st.EffectType.FREEZE:
+            self.negative_effects.append({"type": st.EffectType.FREEZE, "strength": strength})
+        elif effect_type == st.EffectType.STUN:
+            self.negative_effects.append({"type": st.EffectType.STUN, "strength": strength})
     def update(self):
         self.update_animation_frame()
 

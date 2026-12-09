@@ -3,9 +3,13 @@ import pygame_menu
 import enum
 
 # ==================================================
-# ROZLIŠENÍ
+# ROZLIŠENÍ - VÝCHOZÍ NASTAVENÍ
 # ==================================================
+# Střední rozlišení jako referenční (na kterém jste testovali)
+REFERENCE_WIDTH = 1280
+REFERENCE_HEIGHT = 720
 
+# Aktuální rozlišení (může se měnit)
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 
@@ -16,18 +20,16 @@ SCREEN_HEIGHT = 720
 class EffectType(enum.Enum):
     """Typy efektů, které mohou být aplikovány na hráče nebo karty."""
     STUN = "stun"
+    SILENCE = "ticho"
     NEGATE_DEBUFF = "negace debufu"
     POISON = "jed"
     SLOW = "pomalý"
     FREEZE = "zmrazení"
     HEAL = "léčení"
-
-class CattegoryType(enum.Enum):
-    """Typy karet."""
     ATTACK = "utok"
     SUPPORT = "podpora"
     DEFENSE = "obrana"
-    # Přidejte další typy efektů podle potřeby
+    AREA_ATTACK = "AOE útok"
 
 # ==================================================
 # PLAYER STATS
@@ -48,15 +50,22 @@ PLAYER_MANA_REGENERATION_RATE = 1  # Mana regenerates by 1 point per turn
 PLAYER_BASE_CARD_PATH = "cards/base/"  # Base path for card images
 PLAYER_STARTING_GOLD = 10  # Starting gold for the player
 PLAYER_IMAGES_PATH = "assets/hero/"
-PLAYER_SCALE = 1
+PLAYER_SCALE_REFERENCE = 1  # Scale na referenčním rozlišení
 PLAYER_ANIMATION_SPEED = 140  # milliseconds per frame
 
-
 BANDIT_IMAGES_PATH = "assets/bandit/"
-PLAYER_BASE_X_POSITION = SCREEN_WIDTH * 0.2868  # X position for the player character on the screen
-PLAYER_BASE_Y_POSITION = SCREEN_HEIGHT * 0.7306  # Y position for the player character on the screen
-BANDIT_BASE_X_POSITION = SCREEN_WIDTH * 0.7810  # X position for the bandit character on the screen
-BANDIT_BASE_Y_POSITION = SCREEN_HEIGHT * 0.7306  # Y position for the bandit character on the screen
+
+# Relativní pozice (procenta z rozlišení)
+PLAYER_X_RATIO = 0.2868  # 28.68% zleva
+PLAYER_Y_RATIO = 0.7306  # 73.06% shora
+BANDIT_X_RATIO = 0.7810  # 78.10% zleva
+BANDIT_Y_RATIO = 0.7306  # 73.06% shora
+
+# Dynamické pozice - vypočítávají se níže
+PLAYER_BASE_X_POSITION = SCREEN_WIDTH * PLAYER_X_RATIO
+PLAYER_BASE_Y_POSITION = SCREEN_HEIGHT * PLAYER_Y_RATIO
+BANDIT_BASE_X_POSITION = SCREEN_WIDTH * BANDIT_X_RATIO
+BANDIT_BASE_Y_POSITION = SCREEN_HEIGHT * BANDIT_Y_RATIO
 
 
 # ==================================================
@@ -160,9 +169,12 @@ TEXT_LINE_SPACING = 6
 HINT_BOTTOM_PADDING = 40
 HINT_LINE_SPACING = 3
 
-MANA_BAR_START_X = SCREEN_WIDTH * 0.19
-HEALTH_BAR_START_X = SCREEN_WIDTH * 0.015
-BLOCK_BAR_START_X = SCREEN_WIDTH * 0.365
+# Referenční X pozice pro grafy (v pixelech na 1280x720)
+REFERENCE_HEALTH_BAR_START_X = 19.2      # REFERENCE_WIDTH * 0.015
+REFERENCE_MANA_BAR_START_X = 275.2       # REFERENCE_WIDTH * 0.215  
+REFERENCE_BLOCK_BAR_START_X = 531.2      # REFERENCE_WIDTH * 0.415
+
+# Pozice se počítají dynamicky přes get_health_bar_x(), get_mana_bar_x(), get_block_bar_x()
 BATTLE_HERO_STATS_PANEL_HEIGHT = SCREEN_HEIGHT * 0.07
 
 # ==================================================
@@ -206,11 +218,99 @@ THEME_SOLARIZED_DARK.title_font = FONT_NAME
 # ==================================================
 # KARTY SETTINGS
 # ==================================================
+# ==================================================
+# KARTY SETTINGS
+# ==================================================
 CARD_SCALE_X = 0.45
 CARD_SCALE_Y = 0.5
 CARD_BACK_IMAGE_PATH = "cards/back.png"
 CARD_START_X = 10
-CARD_START_Y = SCREEN_HEIGHT - 70  # BATTLE_HERO_STATS_PANEL_HEIGHT + 10
+CARD_START_Y = SCREEN_HEIGHT * 0.9125  # BATTLE_HERO_STATS_PANEL_HEIGHT + 10
 CARD_SPACING = 10
 CARD_HIGHLIGHT_COLOR = (255, 255, 0)  # Žlutá barva pro zvýraznění karty
 CARD_HIGHLIGHT_BORDER_WIDTH = 5  # Šířka ohraničení zvýrazněné karty
+
+# Panel výšky a ostatní závislé hodnoty
+BATTLE_HERO_STATS_PANEL_HEIGHT = SCREEN_HEIGHT * 0.07
+
+
+# ==================================================
+# FUNKCE PRO DYNAMICKÉ PŘIZPŮSOBENÍ
+# ==================================================
+
+def get_scale_factor():
+    """Vrací koeficient pro škálování vzhledem k referenčnímu rozlišení."""
+    # Používáme průměr z obou rozměrů aby se proporce zachovaly
+    width_factor = SCREEN_WIDTH / REFERENCE_WIDTH
+    height_factor = SCREEN_HEIGHT / REFERENCE_HEIGHT
+    return (width_factor + height_factor) / 2
+
+
+def get_player_scale():
+    """Vrací optimální scale pro hráče v závislosti na rozlišení."""
+    return PLAYER_SCALE_REFERENCE * get_scale_factor()
+
+
+def get_scaled_value(reference_value):
+    """Přizpůsobí jakoukoli hodnotu na základě měřítka rozlišení."""
+    return reference_value * get_scale_factor()
+
+
+def get_card_position_y():
+    """Vrací Y pozici pro karty (automaticky přizpůsobená)."""
+    return SCREEN_HEIGHT * 0.9125
+
+
+def get_stats_panel_height():
+    """Vrací výšku panelu se staty hráče."""
+    return SCREEN_HEIGHT * 0.07
+
+
+def get_scaled_position(reference_x_ratio, reference_y_ratio):
+    """Vrací (x, y) pozici na základě procent z rozlišení."""
+    return (SCREEN_WIDTH * reference_x_ratio, SCREEN_HEIGHT * reference_y_ratio)
+
+
+def get_card_start_x():
+    """Vrací počáteční X pro karty."""
+    return get_scaled_value(10)  # Originální 10 pixelů
+
+
+def get_card_spacing():
+    """Vrací spacing mezi kartami."""
+    return get_scaled_value(10)  # Originální 10 pixelů
+
+
+def get_health_bar_x():
+    """Vrací X pozici pro health bar."""
+    return REFERENCE_HEALTH_BAR_START_X * get_scale_factor()
+
+
+def get_mana_bar_x():
+    """Vrací X pozici pro mana bar."""
+    return REFERENCE_MANA_BAR_START_X * get_scale_factor()
+
+
+def get_block_bar_x():
+    """Vrací X pozici pro block/armor bar."""
+    return REFERENCE_BLOCK_BAR_START_X * get_scale_factor()
+
+
+def update_resolution_dependent_values():
+    """Aktualizuje všechny hodnoty závislé na rozlišení.
+    Volejte tuto funkci po změně SCREEN_WIDTH a SCREEN_HEIGHT."""
+    # Globální proměnné se nemění přímo, ale vrací se aktualizované hodnoty
+    # Místo toho si jednoduše přečteme aktuální SCREEN_WIDTH a SCREEN_HEIGHT
+    return {
+        'PLAYER_BASE_X_POSITION': SCREEN_WIDTH * PLAYER_X_RATIO,
+        'PLAYER_BASE_Y_POSITION': SCREEN_HEIGHT * PLAYER_Y_RATIO,
+        'BANDIT_BASE_X_POSITION': SCREEN_WIDTH * BANDIT_X_RATIO,
+        'BANDIT_BASE_Y_POSITION': SCREEN_HEIGHT * BANDIT_Y_RATIO,
+        'CARD_START_Y': SCREEN_HEIGHT * 0.9125,
+        'BATTLE_HERO_STATS_PANEL_HEIGHT': SCREEN_HEIGHT * 0.07,
+        'MANA_BAR_START_X': get_mana_bar_x(),
+        'HEALTH_BAR_START_X': get_health_bar_x(),
+        'BLOCK_BAR_START_X': get_block_bar_x()
+    }
+
+

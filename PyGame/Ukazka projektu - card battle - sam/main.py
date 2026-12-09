@@ -62,15 +62,36 @@ def update_menu_size():
 def change_resolution(value, resolution):
     global screen
     print(f"Rozlišení: {resolution}")
+    
     # Aktualizace nastavení
     st.SCREEN_WIDTH, st.SCREEN_HEIGHT = resolution
+    
+    # Aktualizace všech hodnot závislých na rozlišení
+    updated_values = st.update_resolution_dependent_values()
+    st.PLAYER_BASE_X_POSITION = updated_values['PLAYER_BASE_X_POSITION']
+    st.PLAYER_BASE_Y_POSITION = updated_values['PLAYER_BASE_Y_POSITION']
+    st.BANDIT_BASE_X_POSITION = updated_values['BANDIT_BASE_X_POSITION']
+    st.BANDIT_BASE_Y_POSITION = updated_values['BANDIT_BASE_Y_POSITION']
+    st.CARD_START_Y = updated_values['CARD_START_Y']
+    st.BATTLE_HERO_STATS_PANEL_HEIGHT = updated_values['BATTLE_HERO_STATS_PANEL_HEIGHT']
+    
+    # Grafy se počítají dynamicky přes funkce, takže je nemusíme aktualizovat tady
+    # st.MANA_BAR_START_X = updated_values['MANA_BAR_START_X']
+    # st.HEALTH_BAR_START_X = updated_values['HEALTH_BAR_START_X']
+    # st.BLOCK_BAR_START_X = updated_values['BLOCK_BAR_START_X']
+    
+    # Přescaluj všechny karty
+    rescale_all_cards()
+    
     # Změna velikosti okna
     screen = pygame.display.set_mode(resolution)
-    st.PLAYER_BASE_X_POSITION = st.SCREEN_WIDTH * 0.2868  # X position for the player character on the screen
-    st.PLAYER_BASE_Y_POSITION = st.SCREEN_HEIGHT * 0.7306  # Y position for the player character on the screen
-    st.BANDIT_BASE_X_POSITION = st.SCREEN_WIDTH * 0.7810  # X position for the bandit character on the screen
-    st.BANDIT_BASE_Y_POSITION = st.SCREEN_HEIGHT * 0.7306  # Y position for the bandit character on the screen
     update_menu_size()
+
+def rescale_all_cards():
+    """Přescaluje všechny karty podle nového rozlišení."""
+    from Card import base_cards
+    for card in base_cards:
+        card.rescale_image()
 
 def change_volume(value):
     print(f"Hlasitost: {value} %")
@@ -165,7 +186,7 @@ def game_loop():
                 pygame.quit()
                 raise SystemExit
 
-        screen.fill(st.BACKGROUND)
+        screen.fill(st.BACKGROUND_COLOR)
 
         pygame.display.flip()
         clock.tick(st.FPS)

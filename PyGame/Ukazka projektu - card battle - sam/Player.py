@@ -1,4 +1,5 @@
 import os
+from unittest import case
 import settings as st
 from Card import base_cards
 from pathlib import Path
@@ -21,7 +22,7 @@ class Player(pygame.sprite.Sprite):
                     pygame.transform.flip(
                         pygame.transform.scale_by(
                             pygame.image.load(str(image_path)).convert_alpha(),
-                            st.PLAYER_SCALE
+                            st.get_player_scale()
                         ),
                         True, False
                     )
@@ -31,7 +32,7 @@ class Player(pygame.sprite.Sprite):
                 self.animations[animation] = [
                 pygame.transform.scale_by(
                     pygame.image.load(str(image_path)).convert_alpha(),
-                    st.PLAYER_SCALE
+                    st.get_player_scale()
                 )
                 for image_path in path.glob("*.png")
             ]
@@ -100,24 +101,30 @@ class Player(pygame.sprite.Sprite):
 
     def play_card(self, card,enemy = None):
         """Hráč zahraje kartu, pokud má dostatek many."""
-        self.hand.remove(card)
+        self.hand.pop(card)
         self.discard_pile.append(card)
-        if card.kategorie == st.CattegoryType.ATTACK:
-            enemy.take_damage(card.sila)
-        elif card.kategorie == st.CattegoryType.DEFENSE:
-            self.armor += card.sila
-            if self.armor > self.max_armor:
-                self.armor = self.max_armor
-            print(self.armor)
-        else:
-            if card.efekt == st.EffectType.HEAL:
-                self.health += card.sila_efekt
+        match card.effects:
+            case {st.EffectType.ATTACK: effect}:
+                if effect["targets"] == "all":
+                    for target in list(enemy):
+                        target.take_damage(effect["amount"])
+                else:
+                    enemy.take_damage(effect["amount"])
+            case {st.EffectType.DEFENSE: effect}:
+                self.armor += effect["amount"]
+                if self.armor > self.max_armor:
+                    self.armor = self.max_armor
+            case {st.EffectType.HEAL: effect}:
+                self.health += effect["amount"]
                 if self.health > self.max_health:
                     self.health = self.max_health
-            elif card.efekt == st.EffectType.NEGATE_DEBUFF:
-                self.remove_negative_effects(card.sila_efekt)
-            else:
-                enemy.apply_effect(card.efekt, card.sila_efekt)
+            case {st.EffectType.NEGATE_DEBUFF: effect}:
+                self.remove_negative_effects(effect["amount"])  
+            case {st.EffectType.POISON: effect}:
+                enemy.negative_effects.append({"type": st.EffectType.POISON, "strength": effect["amount"], "duration": effect["duration"]})
+            case _:
+                print("Unknown card effect!")
+       
 
 
     def remove_negative_effects(self, strength):
@@ -126,7 +133,7 @@ class Player(pygame.sprite.Sprite):
             if self.negative_effects:
                 self.negative_effects.pop(rnd.randint(0, len(self.negative_effects) - 1))
 
-    def apply_effect(self, effect_type, strength):
+    def apply_effect(self, effects, strength):
         """Aplikuje efekt na hráče."""
         if effect_type == st.EffectType.POISON:
             self.negative_effects.append({"type": st.EffectType.POISON, "strength": strength})
@@ -134,6 +141,8 @@ class Player(pygame.sprite.Sprite):
             self.negative_effects.append({"type": st.EffectType.FREEZE, "strength": strength})
         elif effect_type == st.EffectType.STUN:
             self.negative_effects.append({"type": st.EffectType.STUN, "strength": strength})
+        enemy.negative_effects.append({"type": st.EffectType.POISON, "strength": effect["amount"], "duration": effect["duration"]})
+
     def update(self):
         self.update_animation_frame()
 

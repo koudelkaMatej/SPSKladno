@@ -19,7 +19,7 @@ class Card:
 
 c1 = Card(st.PLAYER_BASE_CARD_PATH + "Bouře šípů.png", "Bouře šípů", st.CattegoryType.ATTACK, 4, 2, 3)
 c2 = Card(st.PLAYER_BASE_CARD_PATH + "Jedovatý plyn.png", "Jedovatý plyn", st.CattegoryType.SUPPORT, 2, 1,st.EffectType.POISON, 1)
-c3 = Card(st.PLAYER_BASE_CARD_PATH + "Léčivá esence.png", "Léčivá esence", st.CattegoryType.SUPPORT, 3, 2, 6, st.EffectType.NEGATE_DEBUFF, 1)
+c3 = Card(st.PLAYER_BASE_CARD_PATH + "Léčivá esence.png", "Léčivá esence", st.CattegoryType.SUPPORT, 3, 2, 6, st.EffectType.NEGATE_DEBUFF, 1) # vyresit heal a debuff
 c4 = Card(st.PLAYER_BASE_CARD_PATH + "Magická bariéra.png", "Magická bariéra", st.CattegoryType.DEFENSE, 1, 2, 1)
 c5 = Card(st.PLAYER_BASE_CARD_PATH + "Nezlomná vůle.png", "Nezlomná vůle", st.CattegoryType.DEFENSE, 3, 6, 2, st.EffectType.NEGATE_DEBUFF, 1)
 c6 = Card(st.PLAYER_BASE_CARD_PATH + "Pevná zeď.png", "Pevná zeď", st.CattegoryType.DEFENSE, 2, 1, 4)

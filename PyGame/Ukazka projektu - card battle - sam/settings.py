@@ -171,7 +171,7 @@ HINT_LINE_SPACING = 3
 
 # Referenční X pozice pro grafy (v pixelech na 1280x720)
 REFERENCE_HEALTH_BAR_START_X = 19.2      # REFERENCE_WIDTH * 0.015
-REFERENCE_MANA_BAR_START_X = 275.2       # REFERENCE_WIDTH * 0.215  
+REFERENCE_MANA_BAR_START_X = 275.2       # REFERENCE_WIDTH * 0.215
 REFERENCE_BLOCK_BAR_START_X = 531.2      # REFERENCE_WIDTH * 0.415
 
 # Pozice se počítají dynamicky přes get_health_bar_x(), get_mana_bar_x(), get_block_bar_x()
@@ -229,10 +229,6 @@ CARD_START_Y = SCREEN_HEIGHT * 0.9125  # BATTLE_HERO_STATS_PANEL_HEIGHT + 10
 CARD_SPACING = 10
 CARD_HIGHLIGHT_COLOR = (255, 255, 0)  # Žlutá barva pro zvýraznění karty
 CARD_HIGHLIGHT_BORDER_WIDTH = 5  # Šířka ohraničení zvýrazněné karty
-
-# Panel výšky a ostatní závislé hodnoty
-BATTLE_HERO_STATS_PANEL_HEIGHT = SCREEN_HEIGHT * 0.07
-
 
 # ==================================================
 # FUNKCE PRO DYNAMICKÉ PŘIZPŮSOBENÍ

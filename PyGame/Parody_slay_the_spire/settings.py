@@ -1,5 +1,4 @@
 import pygame
-from SPSKladno_Private.PyGame.potapec.diveman.potapec.game.settings import SCREEN_H
 import pygame_menu
 from enum import Enum
 REFERENCE_SCREEN_WIDTH = 1280
@@ -92,6 +91,18 @@ FONT_HINT_DIVISOR = 40
 FONT_TITLE_BOLD = True
 FONT_HINT_ITALIC = True
 
+def get_fonts(screen_height):
+    """Vrátí fonty pro nadpis, text a nápovědu podle výšky obrazovky."""
+    title_size = max(FONT_TITLE_MIN, screen_height // FONT_TITLE_DIVISOR)
+    text_size = max(FONT_TEXT_MIN, screen_height // FONT_TEXT_DIVISOR)
+    hint_size = max(FONT_HINT_MIN, screen_height // FONT_HINT_DIVISOR)
+
+    font_title = pygame.font.SysFont(FONT_NAME, title_size, bold=FONT_TITLE_BOLD)
+    font_text = pygame.font.SysFont(FONT_NAME, text_size)
+    font_hint = pygame.font.SysFont(FONT_NAME, hint_size, italic=FONT_HINT_ITALIC)
+
+    return font_title, font_text, font_hint
+
 # ==================================================
 # UNICODE SYMBOLY
 # ==================================================
@@ -152,12 +163,13 @@ FPS = 30
 
 KEY_EXIT = pygame.K_ESCAPE
 
-KEY_NEXT = (
+KEY_NEXT = {
     pygame.K_RETURN,
     pygame.K_KP_ENTER,
     pygame.K_SPACE,
     pygame.K_RIGHT
-)
+}
+
 
 MOUSE_NEXT_BUTTON = 1
 

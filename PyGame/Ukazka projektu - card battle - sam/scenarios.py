@@ -30,14 +30,14 @@ def cutscene(screen, scenes):
     sirka, vyska = screen.get_size()
     # Fonty ze settings
     font_title, font_text, font_hint = st.get_fonts(vyska)
-    # Panel
+    # Panel - okno pro příběh
     panel_rect = pygame.Rect(
         sirka // 10,
         vyska // 8,
         sirka * 8 // 10,
         vyska * 3 // 4
     )
-    # Oblast pro text
+    # Oblast pro text v okně
     text_rect = pygame.Rect(
         panel_rect.left + st.PANEL_PADDING,
         panel_rect.top + vyska // 5,

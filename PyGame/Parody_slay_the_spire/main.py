@@ -1,10 +1,14 @@
 import pygame
 import pygame_menu
 import settings as st
+import scenarios as scenes
+from Battle import Battle
 
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Slay the Spire Parody")
+hrac = None  # Hráč bude vytvořen při spuštění nové hry
+
 
 def change_resolution(value, resolution):
     """Změní rozlišení hry a aktualizuje měřítko."""
@@ -40,7 +44,10 @@ def start_game():
     name_warning.set_title("")
     name_input.set_value("")
     print(f"Nová hra - hrdina: {jmeno}")
-    # Po skončení příběhu se vrátíme do hlavního menu
+    scenes.cutscene(screen,scenes.act1_uvod(jmeno=jmeno))    # Po skončení příběhu se vrátíme do hlavního menu
+    uvodni_boj = Battle(screen, "assets/forrest.png")
+    uvodni_boj.run()  # Spuštění úvodního boje
+    game_loop()  # start_game()  # Spuštění hlavní herní smyčky
 
 
 
@@ -112,3 +119,21 @@ main_menu.add.button("Pokračovat", continue_game)
 main_menu.add.button("Nastavení",settings_menu)
 main_menu.add.button("Konec",pygame_menu.events.EXIT)
 
+main_menu.mainloop(screen)
+
+
+def game_loop():
+    """Hlavní herní smyčka."""
+    clock = pygame.time.Clock()
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit
+        screen.fill(st.BACKGROUND_COLOR)
+        pygame.display.flip()
+
+        clock.tick(st.FPS)
+
+
+pygame.quit()

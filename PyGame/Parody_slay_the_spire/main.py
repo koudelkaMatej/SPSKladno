@@ -3,6 +3,10 @@ import pygame_menu
 import settings as st
 import scenarios as scenes
 from Battle import Battle
+from Player import Player
+from Enemy import Enemy
+from Card import base_cards
+from Enemy_builder import EnemyBuilder
 
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))
@@ -28,6 +32,7 @@ def update_menu_size():
             screen_dimension=(st.SCREEN_WIDTH, st.SCREEN_HEIGHT),
             recursive=True
         )
+    st.update_resolution_dependent_values()  # Aktualizace hodnot závislých na rozlišení
 
 def change_volume(value):
     print(f"Hlasitost: {value} %")
@@ -44,9 +49,11 @@ def start_game():
     name_warning.set_title("")
     name_input.set_value("")
     print(f"Nová hra - hrdina: {jmeno}")
-    scenes.cutscene(screen,scenes.act1_uvod(jmeno=jmeno))    # Po skončení příběhu se vrátíme do hlavního menu
-    uvodni_boj = Battle(screen, "assets/forrest.png")
-    uvodni_boj.run()  # Spuštění úvodního boje
+    player = Player(jmeno)
+    bandit = EnemyBuilder("Bandita").set_health(20).set_mana(9).set_speed(2).set_level(1).set_experience(15).add_item_to_drop("Kladivo").add_card_to_drop(base_cards[0], 1).build()
+    scenes.cutscene(screen,scenes.act1_uvod(jmeno=player.name))    # Po skončení příběhu se vrátíme do hlavního menu
+    uvodni_boj = Battle(screen, "assets/forrest.png", player, bandit)
+    uvodni_boj.start_battle()  # Spuštění úvodního boje
     game_loop()  # start_game()  # Spuštění hlavní herní smyčky
 
 

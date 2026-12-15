@@ -4,10 +4,115 @@ from enum import Enum
 REFERENCE_SCREEN_WIDTH = 1280
 REFERENCE_SCREEN_HEIGHT = 720
 
+
+def on_change_scale_factor():
+    """Vypočítá měřítko na základě referenční hodnoty a aktuálního rozměru obrazovky."""
+    global scale_factor
+    scale_factor = (SCREEN_WIDTH / REFERENCE_SCREEN_WIDTH, SCREEN_HEIGHT / REFERENCE_SCREEN_HEIGHT)
+
+
+# ==================================================
+# FUNKCE PRO DYNAMICKÉ PŘIZPŮSOBENÍ
+# ==================================================
+
+def get_scale_factor():
+    """Vrací koeficient pro škálování vzhledem k referenčnímu rozlišení."""
+    # Používáme průměr z obou rozměrů aby se proporce zachovaly
+    width_factor = SCREEN_WIDTH / REFERENCE_SCREEN_WIDTH #0,625
+    height_factor = SCREEN_HEIGHT / REFERENCE_SCREEN_HEIGHT
+    return (width_factor + height_factor) / 2
+
+
+def get_player_scale():
+    """Vrací optimální scale pro hráče v závislosti na rozlišení."""
+    return PLAYER_SCALE_REFERENCE * get_scale_factor()
+
+
+def get_scaled_value(reference_value):
+    """Přizpůsobí jakoukoli hodnotu na základě měřítka rozlišení."""
+    return reference_value * get_scale_factor()
+
+
+def get_card_position_y():
+    """Vrací Y pozici pro karty (automaticky přizpůsobená)."""
+    return SCREEN_HEIGHT * 0.9125
+
+
+def get_stats_panel_height():
+    """Vrací výšku panelu se staty hráče."""
+    return SCREEN_HEIGHT * 0.07
+
+
+def get_scaled_position(reference_x_ratio, reference_y_ratio):
+    """Vrací (x, y) pozici na základě procent z rozlišení."""
+    return (SCREEN_WIDTH * reference_x_ratio, SCREEN_HEIGHT * reference_y_ratio)
+
+
+def get_card_start_x():
+    """Vrací počáteční X pro karty."""
+    return get_scaled_value(10)  # Originální 10 pixelů
+
+
+def get_card_spacing():
+    """Vrací spacing mezi kartami."""
+    return get_scaled_value(10)  # Originální 10 pixelů
+
+
+def get_health_bar_x():
+    """Vrací X pozici pro health bar."""
+    return REFERENCE_HEALTH_BAR_START_X * get_scale_factor()
+
+
+def get_mana_bar_x():
+    """Vrací X pozici pro mana bar."""
+    return REFERENCE_MANA_BAR_START_X * get_scale_factor()
+
+
+def get_block_bar_x():
+    """Vrací X pozici pro block/armor bar."""
+    return REFERENCE_BLOCK_BAR_START_X * get_scale_factor()
+
+def update_resolution_dependent_values():
+    print(SCREEN_WIDTH, SCREEN_HEIGHT)
+    """Aktualizuje všechny hodnoty závislé na rozlišení.
+    Volejte tuto funkci po změně SCREEN_WIDTH a SCREEN_HEIGHT."""
+    # Globální proměnné se nemění přímo, ale vrací se aktualizované hodnoty
+    # Místo toho si jednoduše přečteme aktuální SCREEN_WIDTH a SCREEN_HEIGHT
+    PLAYER_BASE_X_POSITION =  SCREEN_WIDTH * PLAYER_X_RATIO
+    PLAYER_BASE_Y_POSITION = SCREEN_HEIGHT * PLAYER_Y_RATIO
+    BANDIT_BASE_X_POSITION = SCREEN_WIDTH * BANDIT_X_RATIO
+    BANDIT_BASE_Y_POSITION = SCREEN_HEIGHT * BANDIT_Y_RATIO
+    CARD_START_Y = SCREEN_HEIGHT * 0.9125
+    BATTLE_HERO_STATS_PANEL_HEIGHT = SCREEN_HEIGHT * 0.07 # type: ignore
+    MANA_BAR_START_X = get_mana_bar_x()
+    HEALTH_BAR_START_X = get_health_bar_x()
+    BLOCK_BAR_START_X = get_block_bar_x()
+    PLAYER_SCALE = get_player_scale()
+
+
 scale_factor = (1.0, 1.0)  # Výchozí měřítko (1.0 znamená žádné měřítko)
 
 SCREEN_WIDTH = REFERENCE_SCREEN_WIDTH
 SCREEN_HEIGHT = REFERENCE_SCREEN_HEIGHT
+
+# ==================================================
+# VÝBĚR KATEGORIE PŘEDMĚTŮ
+# ==================================================
+class ItemCategory(Enum):
+    """Kategorie předmětů, které mohou být vybaveny hráčem."""
+    HELMET = "Prilba"
+    EARRINGS = "Naušnice"
+    NECKLACE = "Náhrdelník"
+    CLOAK = "Plášť"
+    ARMOR = "Zbroj"
+    LEFT_HAND = "Levá ruka"
+    RIGHT_HAND = "Pravá ruka"
+    TWO_HANDED = "Obouruka"
+    GLOVES = "Rukavice"
+    PANTS = "Kalhoty"
+    BOOTS = "Boty"
+
+
 
 # ==================================================
 # VÝBĚR EFEKTŮ
@@ -17,6 +122,7 @@ class EffectType(Enum):
     """Typy efektů, které mohou být aplikovány na hráče nebo karty."""
     STUN = "stun"
     SILENCE = "ticho"
+    BURN = "popálení"
     NEGATE_DEBUFF = "negace debufu"
     POISON = "jed"
     SLOW = "pomalý"
@@ -44,13 +150,25 @@ PLAYER_BASE_ARMOR = 0
 PLAYER_BASE_ARMOR_MAX = 10
 PLAYER_MAX_HAND_SIZE = 3  # Maximum number of cards in hand
 PLAYER_MANA_REGENERATION_RATE = 1  # Mana regenerates by 1 point per turn
-PLAYER_BASE_CARD_PATH = "cards/base/"  # Base path for card images
+PLAYER_BASE_CARD_PATH = "assets/cards/base/"  # Base path for card images
 PLAYER_STARTING_GOLD = 10  # Starting gold for the player
 PLAYER_IMAGES_PATH = "assets/hero/"
 PLAYER_SCALE_REFERENCE = 1  # Scale na referenčním rozlišení
+PLAYER_SCALE = get_player_scale()  # Dynamicky vypočítané měřítko hráče
 PLAYER_ANIMATION_SPEED = 140  # milliseconds per frame
 
 
+# Relativní pozice (procenta z rozlišení)
+PLAYER_X_RATIO = 0.3
+PLAYER_Y_RATIO = 0.86
+BANDIT_X_RATIO = 0.7
+BANDIT_Y_RATIO = 0.86
+
+# Dynamické pozice - vypočítávají se níže
+PLAYER_BASE_X_POSITION = SCREEN_WIDTH * PLAYER_X_RATIO
+PLAYER_BASE_Y_POSITION = SCREEN_HEIGHT * PLAYER_Y_RATIO
+BANDIT_BASE_X_POSITION = SCREEN_WIDTH * BANDIT_X_RATIO
+BANDIT_BASE_Y_POSITION = SCREEN_HEIGHT * BANDIT_Y_RATIO
 
 BANDIT_IMAGES_PATH = "assets/bandit/"
 
@@ -154,6 +272,18 @@ REFERENCE_BLOCK_BAR_START_X = 531.2      # REFERENCE_WIDTH * 0.415
 
 BATTLE_HERO_STATS_PANEL_HEIGHT = SCREEN_HEIGHT * 0.07 * scale_factor[1]  # Výška panelu pro zobrazení statistik hrdiny
 
+# ==================================================
+# KARTY SETTINGS
+# ==================================================
+CARD_SCALE_X = 0.45
+CARD_SCALE_Y = 0.5
+CARD_BACK_IMAGE_PATH = "cards/back.png"
+CARD_START_X = 10
+CARD_START_Y = SCREEN_HEIGHT * 0.9125  # BATTLE_HERO_STATS_PANEL_HEIGHT + 10
+CARD_SPACING = 10
+CARD_HIGHLIGHT_COLOR = (255, 255, 0)  # Žlutá barva pro zvýraznění karty
+CARD_HIGHLIGHT_BORDER_WIDTH = 5  # Šířka ohraničení zvýrazněné karty
+
 
 # ==================================================
 # OVLÁDÁNÍ
@@ -193,11 +323,3 @@ THEME_SOLARIZED_DARK.selection_color = ACCENT_COLOR
 # Nastavení fontů pro widgety a nadpisy
 THEME_SOLARIZED_DARK.widget_font = FONT_NAME
 THEME_SOLARIZED_DARK.title_font = FONT_NAME
-
-
-def on_change_scale_factor():
-    """Vypočítá měřítko na základě referenční hodnoty a aktuálního rozměru obrazovky."""
-    global scale_factor
-    scale_factor = (SCREEN_WIDTH / REFERENCE_SCREEN_WIDTH, SCREEN_HEIGHT / REFERENCE_SCREEN_HEIGHT)
-
-

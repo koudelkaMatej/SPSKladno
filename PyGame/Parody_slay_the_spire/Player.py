@@ -1,7 +1,7 @@
 import os
 from unittest import case
 import settings as st
-from Card import base_cards
+from Card import Effect, base_cards
 from pathlib import Path
 import pygame
 import settings as st
@@ -45,11 +45,14 @@ class Player(pygame.sprite.Sprite):
             self.positive_effects.append(effect)
         else:
             print(f"Effect type {effect.effect_type} not recognized.")
+
+
     def take_damage(self, amount):
         """Sníží zdraví hráče o zadanou hodnotu, zohlední brnění."""
-        effective_damage = max(0, amount - self.armor)
+        effective_damage = max(0, amount - self.armor)  # Damage after armor reduction
         self.health -= effective_damage
-        self.health = max(0, self.health)  # Zajistí, že zdraví neklesne pod 0
+        self.health = max(0, self.health)  # Ensure health doesn't go below 0
+        self.armor = max(0, self.armor - amount)  # Reduce armor by the damage amount
 
     def add_armor(self, amount):
         """Přidá hráči brnění."""
@@ -90,7 +93,7 @@ class Player(pygame.sprite.Sprite):
         # basic stats inventory
 
         self.positive_effects = []
-        self.negative_effects = []
+        self.negative_effects = [Effect(st.EffectType.POISON, 1, 3, "all_enemies")]
 
         self.inventory = []
         self.equipment = {st.ItemCategory.HELMET: None,
@@ -130,20 +133,47 @@ class Player(pygame.sprite.Sprite):
             else:
                 print("Deck is empty! Cannot draw more cards.")
 
-    def play_card(self, card,enemies = None):
+    def play_card(self, card,enemies):
         """Hráč zahraje kartu, pokud má dostatek many."""
-        self.hand.pop(card)
+        enemies = enemies if isinstance(enemies, list) else [enemies]  # Ensure enemies is a list
+        played_card = self.hand.pop(self.hand.index(card))  # Remove the card from hand
+        self.mana -= played_card.mana_cost  # Deduct mana cost
         self.discard_pile.append(card)
-        pass
+        card_effects = played_card.effects
 
+        for effect in card_effects:
+            if effect.target == "player":
+                self.apply_effect(effect, effect.amount)
+            elif effect.target == "enemy" or effect.target == "all_enemies":
+                for enemy in enemies:
+                    enemy.apply_effect(effect, effect.amount)
+
+    def add_positive_effect(self, effect):
+        self.positive_effects.append(effect)
+
+    def add_negative_effect(self, effect):
+        self.negative_effects.append(effect)
 
     def remove_negative_effects(self, strength):
-        """Odstraní všechny negativní efekty z hráče podle síly."""
-        pass
+        for i in range(strength):
+            if self.negative_effects:
+                removed_effect = self.negative_effects.pop(rnd.randint(0, len(self.negative_effects) - 1))  # Remove a random negative effect
 
-    def apply_effect(self, effects, strength):
-        """Aplikuje efekt na hráče."""
-        pass
+    def apply_effect(self, effect, strength):
+        if effect.is_positive is None:
+            self.take_damage(strength)  # Treat unknown effects as damage
+        elif effect.is_positive is True:
+            if effect.effect_type == st.EffectType.HEAL:
+                self.health += strength
+                self.health = min(self.health, self.max_health)  # Zajistí, že zdraví nepřekročí maximum
+            elif effect.effect_type == st.EffectType.DEFENSE:
+                self.add_armor(strength)
+            elif effect.effect_type == st.EffectType.NEGATE_DEBUFF:
+                self.remove_negative_effects(strength)
+            else:
+                self.add_positive_effect(effect)  # Přidá pozitivní efekt do seznamu
+        else:
+            self.add_negative_effect(effect)  # Přidá negativní efekt do seznamu
 
     def update(self):
         self.update_animation_frame()

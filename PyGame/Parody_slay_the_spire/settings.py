@@ -129,9 +129,9 @@ class EffectType(Enum):
     FREEZE = "zmrazení"
     HEAL = "léčení"
     ATTACK = "utok"
-    SUPPORT = "podpora"
     DEFENSE = "obrana"
     AREA_ATTACK = "AOE útok"
+
 
 # ==================================================
 # PLAYER STATS
@@ -224,7 +224,7 @@ def get_fonts(screen_height):
 # ==================================================
 # UNICODE SYMBOLY
 # ==================================================
-UNICODE_POISON = "\u2620"  # ☠
+UNICODE_POISON = "\u2620\uFE0E"  # ☠ # zelena lebka
 UNICODE_SLOW = "\u231B"    # ⌛
 UNICODE_STUN = "\u26A1"    # ⚡
 UNICODE_BURN = "\uD83D\uDD25"  # 🔥
@@ -236,10 +236,38 @@ UNICODE_MANA = "\u2728"    # ✨
 UNICODE_MANA_REGEN = "\u267B"       # ♻ Mana regeneration
 UNICODE_HASTE = "\u27A4"            # ➤ Increased speed
 UNICODE_FIRE_RESISTANCE = "\u2742"  # ❂ Burn immunity / fire resistance
+# ==================================================
+# EFFECT ICONS
+# ==================================================
+
+EFFECT_ICONS = {
+    EffectType.POISON: UNICODE_POISON,
+    EffectType.SLOW: UNICODE_SLOW,
+    EffectType.STUN: UNICODE_STUN,
+    EffectType.BURN: UNICODE_BURN,
+    EffectType.FREEZE: UNICODE_FREEZE,
+    EffectType.HEAL: UNICODE_HEALTH_REGEN,
+    EffectType.DEFENSE: UNICODE_ARMOR,
+    EffectType.NEGATE_DEBUFF: "\u2716",  # ✖ Neg
+}
+
+
 
 # ==================================================
 # UNICODE BARVY
 # ==================================================
+
+EFFECT_COLOR_MAPPING = {
+    EffectType.POISON: (150, 220, 50),       # jedovatě zelená #94DC32
+    EffectType.SLOW: (255, 220, 50),         # žlutá #FFDC32
+    EffectType.STUN: (255, 220, 50),         # žlutá #FFDC32
+    EffectType.BURN: (255, 70, 40),          # červená #FF4628
+    EffectType.FREEZE: (100, 220, 255),      # ledově modrá #64DCFF
+    EffectType.HEAL: (80, 220, 100),         # zelená #50DC64
+    EffectType.DEFENSE: (108, 125, 135),     # šedá #6C7D87
+    EffectType.NEGATE_DEBUFF: (255, 140, 50) # oranžová #FF8C32
+
+}
 COLOR_HEALTH_REGEN = (80, 220, 100)  # zelená #80DC64
 COLOR_MANA_REGEN = (80, 150, 255)   # modrá #5096FF
 COLOR_HASTE = (255, 220, 50)        # žlutá #FFDC32

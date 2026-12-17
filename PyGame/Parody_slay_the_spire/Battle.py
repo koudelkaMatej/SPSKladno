@@ -11,6 +11,7 @@ class Battle:
         self.clock = pygame.time.Clock()
         self.player = player
         self.enemy = enemy
+        self.card_to_play = None  # Inicializace proměnné pro vybranou kartu
     def get_bar_dimensions(self):
         """Vrací dynamické rozměry pro grafy - width, height, y pozici."""
         # Šířka lišty se přizpůsobí rozlišení
@@ -47,6 +48,24 @@ class Battle:
             return st.PLAYER_HEALTH_50_COLOR
         return st.PLAYER_HEALTH_20_COLOR
 
+    def draw_effect_symbol(self, effect):
+        """Nakreslí symbol efektu."""
+        font = pygame.font.SysFont("Segoe UI Symbol", int(st.get_scaled_value(20)))
+        effect_text = f"{effect.amount}{effect.icon} ({effect.duration})"
+        text_surface = font.render(effect_text, True, st.COLOR_POISON)
+        return text_surface
+    def draw_player_active_effects(self):
+        """Nakreslí aktivní efekty hráče vedle ukazatele Armoru."""
+        effect_x = st.get_block_bar_x() + st.get_scaled_value(220)
+        effect_y = st.get_scaled_value(12)
+
+        font = pygame.font.SysFont("Segoe UI Symbol", int(st.get_scaled_value(20)))
+
+        for effect in self.player.positive_effects + self.player.negative_effects:
+            effect_text = f"{effect.amount}{effect.icon} ({effect.duration})"
+            text_surface = font.render(effect_text, True, st.COLOR_POISON)
+            self.screen.blit(text_surface, (effect_x, effect_y))
+            effect_y += text_surface.get_height() + st.get_scaled_value(4)
 
     def draw_player_health_bar(self):
         """Nakreslí ukazatel zdraví hráče."""
@@ -72,6 +91,7 @@ class Battle:
         self.draw_player_health_bar()
         self.draw_player_mana_bar()
         self.draw_player_block_bar()
+        self.draw_player_active_effects()  # Nakreslí aktivní efekty hráče
 
     def draw_characters(self):
         """Nakreslí hráče a nepřítele na obrazovku."""
@@ -89,7 +109,7 @@ class Battle:
         # Aktualizace animací, karet, efektů atd.
         self.player.update()
         self.enemy.update()
-       def draw_cards(self, mouse_pos):
+    def draw_cards(self, mouse_pos):
         """Nakreslí karty hráče."""
 
         card_to_play = None  # Inicializace proměnné pro vybranou kartu
@@ -106,24 +126,48 @@ class Battle:
                 card.rect.topleft = (card_x, card_y-card.image.get_height() * 0.6)  # Posun karty nahoru při najetí myší
                 self.screen.blit(card.image, card.rect)
                 pygame.draw.rect(self.screen, st.CARD_HIGHLIGHT_COLOR, card.rect, st.CARD_HIGHLIGHT_BORDER_WIDTH)
-                card_to_play = card  # Označí kartu jako vybranou k hraní
+                self.card_to_play = card  # Označí kartu jako vybranou k hraní
             else:
                 self.screen.blit(card.image, card.rect)
-        return card_to_play   # Vrátí vybranou kartu
+
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == pygame.MOUSEBUTTONDOWN:
-                    # Handle next action
-                    self.player.play_card(self.draw_cards(pygame.mouse.get_pos()), self.enemy)  # Hráč zahraje kartu, pokud je vybrána
+                if self.card_to_play is not None:
+                    self.play_chosen_card()  # Zpracuje hraní vybrané karty
+                    self.card_to_play = None  # Reset vybrané karty po hraní
             elif event.type == pygame.MOUSEMOTION:
                 mouse_pos = event.pos
                 # Handle mouse motion if needed
 
+    def play_chosen_card(self):
+        """Zpracuje tah hráče."""
+        if self.card_to_play is not None:
+            if self.player.mana >= self.card_to_play.mana_cost:
+                self.player.play_card(self.card_to_play, self.enemy)
+            else:
+                self.draw_not_enough_mana_warning()
 
 
+    def draw_not_enough_mana_warning(self):
+        """Zobrazí varování, že hráč nemá dostatek many pro zahrání karty."""
+        pygame.draw.rect(self.screen, (255, 0, 0), self.card_to_play.rect, 3)  # Zvýraznění červenou barvou, pokud není dostatek many
+        # stejna tabulka jako v scenarios.py, ale pro bitvu
+        msg_rect = pygame.Rect(
+            st.SCREEN_WIDTH * 0.2, st.SCREEN_HEIGHT * 0.4,
+            st.SCREEN_WIDTH * 0.6, st.SCREEN_HEIGHT * 0.15)
+        pygame.draw.rect(self.screen, st.PANEL_COLOR, msg_rect,
+                            border_radius=st.PANEL_RADIUS)
+        pygame.draw.rect(self.screen, st.ACCENT_COLOR, msg_rect,
+                            width=st.PANEL_BORDER_WIDTH,
+                            border_radius=st.PANEL_RADIUS)
+        font = pygame.font.SysFont("Segoe UI Emoji", 28)
+        text = font.render("Nedostatek many!", True, st.TITLE_COLOR)
+        self.screen.blit(text, text.get_rect(center=msg_rect.center))
+        pygame.display.flip()
+        pygame.time.delay(1000)  # Zpoždění 1 sekundy
     def start_battle(self):
         self.running = True
 
